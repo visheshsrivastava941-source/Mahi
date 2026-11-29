@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>For Mahi ✨ — I'm Really Sorry</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+--bg-cream: #FFFDF9;
+--bg-blush: #FFEBF0;
+--bg-peach: #FFF2E6;
+--pink-primary: #FF7597;
+--pink-deep: #E84A72;
+--pink-soft: #FFD6E0;
+--gold: #D4AF37;
+--text-dark: #3B2832;
+--text-muted: #7A5C6A;
+--card-glass: rgba(255, 255, 255, 0.86);
+--shadow-soft: 0 18px 40px -12px rgba(232, 74, 114, 0.22);
+}
+
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+}
+
+body {
+font-family: 'Plus Jakarta Sans', sans-serif;
+background: linear-gradient(145deg, var(--bg-cream) 0%, var(--bg-blush) 55%, var(--bg-peach) 100%);
+color: var(--text-dark);
+min-height: 100dvh;
+width: 100vw;
+overflow: hidden;
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+}
+
+.bokeh-container {
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 0;
+overflow: hidden;
+}
+.bokeh {
+position: absolute;
+border-radius: 50%;
+filter: blur(24px);
+opacity: 0.55;
+animation: floatBokeh 14s infinite ease-in-out alternate;
+}
+.bokeh:nth-child(1) { width: 180px; height: 180px; background: #FFC2D1; top: -30px; left: -40px; }
+.bokeh:nth-child(2) { width: 220px; height: 220px; background: #FDE4CF; bottom: -50px; right: -40px; animation-delay: -4s; }
+.bokeh:nth-child(3) { width: 140px; height: 140px; background: #FFCAD4; top: 45%; left: 65%; animation-delay: -8s; }
+
+@keyframes floatBokeh {
+0% { transform: translate(0, 0) scale(1); }
+100% { transform: translate(25px, -35px) scale(1.15); }
+}
+
+.app-shell {
+position: relative;
+z-index: 2;
+width: 100%;
+max-width: 430px;
+height: 100dvh;
+max-height: 880px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+padding: 16px 18px 22px;
+}
+
+.top-bar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+z-index: 20;
+}
+
+.pill-btn {
+background: rgba(255, 255, 255, 0.85);
+backdrop-filter: blur(10px);
+border: 1px solid rgba(255, 117, 151, 0.25);
+color: var(--text-dark);
+padding: 8px 14px;
+border-radius: 999px;
+font-size: 12.5px;
+font-weight: 600;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+cursor: pointer;
+box-shadow: 0 6px 16px rgba(232, 74, 114, 0.1);
+transition: transform 0.2s ease;
+}
+.pill-btn:active { transform: scale(0.94); }
+
+.progress-dots {
+display: flex;
+gap: 6px;
+align-items: center;
+}
+.dot {
+width: 7px;
+height: 7px;
+border-radius: 999px;
+background: rgba(232, 74, 114, 0.22);
+transition: all 0.35s ease;
+}
+.dot.active {
+width: 22px;
+background: var(--pink-deep);
+}
+
+.stage {
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+position: relative;
+width: 100%;
+}
+
+.screen {
+display: none;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+width: 100%;
+text-align: center;
+animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeSlideUp {
+from { opacity: 0; transform: translateY(22px) scale(0.97); }
+to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.serif-title {
+font-family: 'Playfair Display', serif;
+font-size: 28px;
+line-height: 1.2;
+color: var(--text-dark);
+margin-bottom: 8px;
+}
+.handwriting {
+font-family: 'Caveat', cursive;
+font-size: 26px;
+color: var(--pink-deep);
+}
+.subtitle {
+font-size: 14.5px;
+color: var(--text-muted);
+line-height: 1.5;
+max-width: 310px;
+margin: 0 auto 20px;
+}
+
+/* 3D Envelope */
+.envelope-wrapper {
+position: relative;
+width: 290px;
+height: 200px;
+margin: 24px auto 28px;
+perspective: 1000px;
+cursor: pointer;
+}
+.envelope-back {
+position: absolute;
+inset: 0;
+background: linear-gradient(135deg, #FFB3C6, #FF8FA3);
+border-radius: 16px;
+box-shadow: var(--shadow-soft);
+}
+.letter-preview {
+position: absolute;
+left: 14px;
+right: 14px;
+bottom: 12px;
+height: 170px;
+background: #FFFDF9;
+border-radius: 12px;
+padding: 18px 14px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+z-index: 2;
+}
+.envelope-front {
+position: absolute;
+inset: 0;
+z-index: 3;
+pointer-events: none;
+overflow: hidden;
+border-radius: 16px;
+}
+.envelope-front::before {
+content: '';
+position: absolute;
+inset: 0;
+background: linear-gradient(160deg, #FFC2D1 0%, #FFA6BC 100%);
+clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+.envelope-flap {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 115px;
+background: linear-gradient(180deg, #FF9EB5 0%, #FF85A1 100%);
+clip-path: polygon(0 0, 100% 0, 50% 100%);
+transform-origin: top center;
+transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+z-index: 4;
+border-radius: 16px 16px 0 0;
+}
+.wax-seal {
+position: absolute;
+top: 84px;
+left: 50%;
+transform: translateX(-50%);
+width: 58px;
+height: 58px;
+border-radius: 50%;
+background: radial-gradient(circle at 30% 30%, #F7E199, #D4AF37 65%, #A67C00 100%);
+box-shadow: 0 6px 18px rgba(166, 124, 0, 0.45), inset 0 2px 4px rgba(255,255,255,0.6);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 5;
+font-family: 'Playfair Display', serif;
+font-weight: 700;
+font-size: 24px;
+color: #5C4300;
+animation: pulseSeal 2s infinite ease-in-out;
+transition: opacity 0.35s ease, transform 0.35s ease;
+}
+@keyframes pulseSeal {
+0%, 100% { transform: translateX(-50%) scale(1); }
+50% { transform: translateX(-50%) scale(1.08); }
+}
+.envelope-wrapper.opened .envelope-flap { transform: rotateX(180deg); z-index: 1; }
+.envelope-wrapper.opened .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.5); pointer-events: none; }
+.envelope-wrapper.opened .letter-preview { transform: translateY(-65px); }
+
+.glass-card {
+background: var(--card-glass);
+backdrop-filter: blur(14px);
+border: 1px solid rgba(255, 255, 255, 0.9);
+border-radius: 26px;
+padding: 24px 20px;
+width: 100%;
+box-shadow: var(--shadow-soft);
+}
+
+.btn-primary {
+background: linear-gradient(135deg, var(--pink-primary), var(--pink-deep));
+color: white;
+border: none;
+padding: 14px 26px;
+border-radius: 999px;
+font-size: 15px;
+font-weight: 700;
+cursor: pointer;
+box-shadow: 0 10px 24px rgba(232, 74, 114, 0.32);
+transition: transform 0.2s ease;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+width: 100%;
+max-width: 270px;
+}
+.btn-primary:active { transform: scale(0.96); }
+
+/* Raincloud */
+.cloud-stage {
+position: relative;
+height: 190px;
+width: 100%;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+margin-bottom: 12px;
+cursor: pointer;
+}
+.raincloud {
+font-size: 64px;
+transition: all 0.5s ease;
+animation: floatCloud 2.5s infinite ease-in-out alternate;
+}
+@keyframes floatCloud {
+from { transform: translateY(0); }
+to { transform: translateY(-8px); }
+}
+.bunny-art {
+font-size: 56px;
+margin-top: 6px;
+transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tap-hint {
+font-size: 12px;
+font-weight: 600;
+color: var(--pink-deep);
+background: var(--pink-soft);
+padding: 4px 12px;
+border-radius: 999px;
+margin-top: 8px;
+}
+
+/* 3-Photo Polaroid Memory Wall */
+.polaroid-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+width: 100%;
+margin: 12px 0 18px;
+}
+.polaroid {
+background: #FFFFFF;
+padding: 8px 8px 12px;
+border-radius: 12px;
+box-shadow: 0 8px 20px rgba(59, 40, 50, 0.1);
+transition: transform 0.25s ease;
+cursor: pointer;
+}
+.polaroid:nth-child(1) { transform: rotate(-2.5deg); }
+.polaroid:nth-child(2) { transform: rotate(2.5deg); }
+.polaroid:nth-child(3) {
+grid-column: span 2;
+width: 56%;
+margin: 0 auto;
+transform: rotate(-1.5deg);
+}
+.polaroid:active { transform: scale(1.04) rotate(0deg); }
+
+.polaroid-img-box {
+width: 100%;
+aspect-ratio: 1 / 1;
+border-radius: 8px;
+overflow: hidden;
+background: linear-gradient(135deg, #FFE5EC, #FFF0F3);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+position: relative;
+}
+.polaroid-img-box img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+.polaroid-placeholder {
+font-size: 30px;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+}
+.polaroid-placeholder span {
+font-size: 10.5px;
+font-weight: 600;
+color: var(--text-muted);
+}
+.polaroid-caption {
+font-family: 'Caveat', cursive;
+font-size: 17px;
+color: var(--text-dark);
+margin-top: 6px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+/* Heartfelt Letter */
+.letter-box {
+text-align: left;
+background: #FFFDFB;
+border: 1px dashed rgba(232, 74, 114, 0.35);
+border-radius: 18px;
+padding: 18px 16px;
+margin: 10px 0 18px;
+font-size: 14px;
+line-height: 1.65;
+color: var(--text-dark);
+max-height: 310px;
+overflow-y: auto;
+}
+.letter-box p { margin-bottom: 10px; }
+.letter-box p:last-child { margin-bottom: 0; }
+
+/* Coupons */
+.coupon-list {
+display: flex;
+flex-direction: column;
+gap: 10px;
+width: 100%;
+margin: 12px 0 18px;
+}
+.coupon {
+background: linear-gradient(135deg, #FFF, #FFF5F8);
+border: 1.5px dashed var(--pink-primary);
+border-radius: 16px;
+padding: 12px 14px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+text-align: left;
+cursor: pointer;
+transition: all 0.25s ease;
+}
+.coupon.claimed {
+background: #F4FFF8;
+border-color: #38B000;
+opacity: 0.9;
+}
+.coupon-info h4 { font-size: 14px; color: var(--text-dark); }
+.coupon-info p { font-size: 12px; color: var(--text-muted); }
+.coupon-badge {
+font-size: 11.5px;
+font-weight: 700;
+padding: 6px 11px;
+border-radius: 999px;
+background: var(--pink-soft);
+color: var(--pink-deep);
+white-space: nowrap;
+}
+.coupon.claimed .coupon-badge {
+background: #D8F3DC;
+color: #2D6A4F;
+}
+
+/* Finale */
+.finale-actions {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 12px;
+width: 100%;
+margin-top: 14px;
+position: relative;
+min-height: 110px;
+}
+.btn-runaway {
+background: transparent;
+border: 1.5px solid rgba(122, 92, 106, 0.35);
+color: var(--text-muted);
+padding: 10px 20px;
+border-radius: 999px;
+font-size: 13.5px;
+font-weight: 600;
+cursor: pointer;
+transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Modal */
+.modal-overlay {
+position: fixed;
+inset: 0;
+background: rgba(59, 40, 50, 0.65);
+backdrop-filter: blur(6px);
+z-index: 100;
+display: none;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-card {
+background: #FFFDF9;
+border-radius: 24px;
+padding: 22px 18px;
+width: 100%;
+max-width: 390px;
+max-height: 85dvh;
+overflow-y: auto;
+box-shadow: 0 24px 50px rgba(0,0,0,0.25);
+text-align: center;
+}
+.upload-slot {
+display: flex;
+align-items: center;
+gap: 10px;
+background: #FFF5F8;
+padding: 10px;
+border-radius: 14px;
+margin-bottom: 10px;
+text-align: left;
+}
+.upload-slot input[type="text"] {
+flex: 1;
+border: 1px solid #FFD6E0;
+border-radius: 8px;
+padding: 7px 10px;
+font-size: 13px;
+font-family: inherit;
+}
+.upload-label {
+background: var(--pink-primary);
+color: white;
+font-size: 12px;
+font-weight: 600;
+padding: 7px 12px;
+border-radius: 8px;
+cursor: pointer;
+white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<div class="bokeh-container">
+<div class="bokeh"></div>
+<div class="bokeh"></div>
+<div class="bokeh"></div>
+</div>
+
+<div class="app-shell">
+<div class="top-bar">
+<button class="pill-btn" id="soundToggle" onclick="toggleAudio()">
+<span id="soundIcon">🔇</span> <span id="soundText">Music Off</span>
+</button>
+
+<div class="progress-dots" id="progressDots">
+<div class="dot active"></div>
+<div class="dot"></div>
+<div class="dot"></div>
+<div class="dot"></div>
+<div class="dot"></div>
+<div class="dot"></div>
+</div>
+
+<button class="pill-btn" onclick="openStudio()">
+📸 Edit Captions
+</button>
+</div>
+
+<div class="stage">
+<!-- SCREEN 1 -->
+<div class="screen active" id="screen-0">
+<p class="handwriting">Special delivery...</p>
+<h1 class="serif-title">For Mahi ✨</h1>
+<p class="subtitle">Tap the gold wax seal to open a little message made just for you.</p>
+
+<div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+<div class="envelope-back"></div>
+<div class="letter-preview">
+<span style="font-size: 28px;">💌</span>
+<p class="handwriting" style="font-size: 22px; margin-top: 4px;">I'm really sorry, Mahi</p>
+</div>
+<div class="envelope-front"></div>
+<div class="envelope-flap"></div>
+<div class="wax-seal">M</div>
+</div>
+
+<p style="font-size: 12.5px; color: var(--text-muted); font-weight: 500;">
+(Turn your sound up for a sweet surprise 🎶)
+</p>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen" id="screen-1">
+<div class="glass-card">
+<p class="handwriting">Uh oh...</p>
+<h2 class="serif-title" style="font-size: 24px;">I Messed Up 🌧️</h2>
+<p class="subtitle" style="margin-bottom: 8px;">
+Things feel gloomy when my favorite person is upset with me.
+</p>
+
+<div class="cloud-stage" onclick="clearRaincloud()">
+<div class="raincloud" id="cloudEmoji">⛈️</div>
+<div class="bunny-art" id="bunnyEmoji">🐰🏳️</div>
+<div class="tap-hint" id="cloudHint">Tap the raincloud to clear it (0/3)</div>
+</div>
+
+<button class="btn-primary" id="btnAfterCloud" style="display: none; margin: 0 auto;" onclick="nextScreen(2)">
+See Our Memories 📸 →
+</button>
+</div>
+</div>
+
+<!-- SCREEN 3: 3 Polaroid Photos -->
+<div class="screen" id="screen-2">
+<div class="glass-card" style="padding: 18px 16px;">
+<p class="handwriting">Us against the world</p>
+<h2 class="serif-title" style="font-size: 22px;">Our Favorite Moments 📸</h2>
+<p style="font-size: 12px; color: var(--text-muted);">Tap any photo to zoom in ✨</p>
+
+<div class="polaroid-grid" id="polaroidGrid"></div>
+
+<button class="btn-primary" onclick="nextScreen(3)">
+Read My Letter 💌 →
+</button>
+</div>
+</div>
+
+<!-- SCREEN 4 -->
+<div class="screen" id="screen-3">
+<div class="glass-card">
+<p class="handwriting">From the heart</p>
+<h2 class="serif-title" style="font-size: 24px;">Dear Mahi,</h2>
+
+<div class="letter-box">
+<p>I hate knowing that I hurt you or made you feel upset. You're not just my best friend—you're the person who makes every ordinary day brighter, funnier, and infinitely better.</p>
+<p>I never want my silly mistakes or bad moods to come between our bond. Our friendship means the absolute world to me, and I promise to listen better, care harder, and always be in your corner.</p>
+<p>Please forgive your dramatic bestie? 🥺💗</p>
+<p class="handwriting" style="text-align: right; font-size: 22px; margin-top: 8px;">— Always yours ✨</p>
+</div>
+
+<button class="btn-primary" onclick="nextScreen(4)">
+Open Peace Offerings 🎁 →
+</button>
+</div>
+</div>
+
+<!-- SCREEN 5 -->
+<div class="screen" id="screen-4">
+<div class="glass-card">
+<p class="handwriting">Official Bribes</p>
+<h2 class="serif-title" style="font-size: 23px;">Bestie Peace Coupons 🎟️</h2>
+<p style="font-size: 12.5px; color: var(--text-muted);">Tap to claim all 3 coupons!</p>
+
+<div class="coupon-list">
+<div class="coupon" onclick="claimCoupon(this)">
+<div class="coupon-info">
+<h4>🍕 Unlimited Food & Coffee Treat</h4>
+<p>Your favorite order, 100% on me</p>
+</div>
+<span class="coupon-badge">Claim</span>
+</div>
+
+<div class="coupon" onclick="claimCoupon(this)">
+<div class="coupon-info">
+<h4>🎧 1-Hour Uninterrupted Rant Pass</h4>
+<p>I just listen & agree with everything</p>
+</div>
+<span class="coupon-badge">Claim</span>
+</div>
+
+<div class="coupon" onclick="claimCoupon(this)">
+<div class="coupon-info">
+<h4>🎬 Movie / Reel Marathon Night</h4>
+<p>Zero complaints, your picks only</p>
+</div>
+<span class="coupon-badge">Claim</span>
+</div>
+</div>
+
+<button class="btn-primary" onclick="nextScreen(5)">
+Final Question... 🥹 →
+</button>
+</div>
+</div>
+
+<!-- SCREEN 6 -->
+<div class="screen" id="screen-5">
+<div class="glass-card">
+<div style="font-size: 54px; margin-bottom: 6px;" id="finaleEmoji">🥺👉👈</div>
+<h2 class="serif-title" id="finaleTitle">So... Are We Good, Mahi?</h2>
+<p class="subtitle" id="finaleSubtitle">
+Life is way too boring without my best friend's smile.
+</p>
+
+<div class="finale-actions" id="finaleActions">
+<button class="btn-primary" onclick="forgiveSuccess()">
+Yes, I Forgive You! 💖✨
+</button>
+<button class="btn-runaway" id="runawayBtn" onmouseover="dodgeButton()" ontouchstart="dodgeButton()" onclick="dodgeButton()">
+Still mad 😤
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Studio Modal -->
+<div class="modal-overlay" id="studioModal" onclick="if(event.target===this) closeStudio()">
+<div class="modal-card">
+<h3 class="serif-title" style="font-size: 21px;">Our Memories Studio 📸</h3>
+<p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">
+Edit captions or swap photos below:
+</p>
+<div id="studioSlots"></div>
+<div style="display: flex; gap: 10px; margin-top: 14px;">
+<button class="btn-primary" style="padding: 11px;" onclick="closeStudio()">Done ✨</button>
+</div>
+</div>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="modal-overlay" id="lightboxModal" onclick="this.classList.remove('open')">
+<div class="modal-card" style="padding: 14px;">
+<div id="lightboxContent"></div>
+<p class="handwriting" id="lightboxCaption" style="margin-top: 10px; font-size: 25px;"></p>
+<p style="font-size: 11.5px; color: var(--text-muted); margin-top: 6px;">Tap anywhere to close</p>
+</div>
+</div>
+
+<script>
+let audioCtx = null;
+let isPlaying = false;
+let melodyTimer = null;
+const notes = [523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99, 659.25];
+let noteIndex = 0;
+
+function playChime(freq) {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === 'suspended') audioCtx.resume();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = 'sine';
+osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.04);
+gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + 1.15);
+}
+
+function startMusic() {
+if (isPlaying) return;
+isPlaying = true;
+document.getElementById('soundIcon').textContent = '🎵';
+document.getElementById('soundText').textContent = 'Music On';
+playChime(notes[noteIndex % notes.length]);
+noteIndex++;
+melodyTimer = setInterval(() => {
+if (!isPlaying) return;
+playChime(notes[noteIndex % notes.length]);
+noteIndex++;
+}, 650);
+}
+
+function stopMusic() {
+isPlaying = false;
+clearInterval(melodyTimer);
+document.getElementById('soundIcon').textContent = '🔇';
+document.getElementById('soundText').textContent = 'Music Off';
+}
+
+function toggleAudio() {
+if (isPlaying) stopMusic();
+else startMusic();
+}
+
+function nextScreen(index) {
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+document.getElementById(screen-${index}`).classList.add('active');
+document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === index));
+}
+
+function openEnvelope() {
+const env = document.getElementById('envelope');
+if (env.classList.contains('opened')) return;
+env.classList.add('opened');
+startMusic();
+confetti({ particleCount: 45, spread: 60, origin: { y: 0.55 }, colors: ['#FF7597', '#FFD6E0', '#D4AF37'] });
+setTimeout(() => nextScreen(1), 1150);
+}
+
+let cloudTaps = 0;
+function clearRaincloud() {
+cloudTaps++;
+const cloud = document.getElementById('cloudEmoji');
+const bunny = document.getElementById('bunnyEmoji');
+const hint = document.getElementById('cloudHint');
+if (cloudTaps === 1) {
+cloud.textContent = '🌦️';
+hint.textContent = 'Keep tapping! Almost sunny (1/3)';
+} else if (cloudTaps === 2) {
+cloud.textContent = '⛅';
+bunny.textContent = '🐰🌷';
+hint.textContent = 'One more tap! (2/3)';
+} else if (cloudTaps >= 3) {
+cloud.textContent = '☀️🌈';
+bunny.textContent = '🐰💖✨';
+bunny.style.transform = 'scale(1.2)';
+hint.textContent = 'Sunshine is back!';
+document.getElementById('btnAfterCloud').style.display = 'inline-flex';
+}
+}
+
+/* 3 PNG Photos Configured: 1.png, 2.png, 3.png */
+const defaultMemories = [
+{ img: '1.png', fallbackEmoji: '👯‍♀️', fallbackLabel: '1.png', caption: 'My forever go-to person 💖' },
+{ img: '2.png', fallbackEmoji: '😂', fallbackLabel: '2.png', caption: 'Uncontrollable laugh attacks' },
+{ img: '3.png', fallbackEmoji: '🌟', fallbackLabel: '3.png', caption: 'Core memory unlocked ✨' }
+ ];
+
+let memories = JSON.parse(localStorage.getItem('mahi_memories_3png')) || defaultMemories;
+
+function saveMemories() {
+try {
+localStorage.setItem('mahi_memories_3png', JSON.stringify(memories));
+} catch (e) {}
+renderPolaroids();
+}
+
+function renderPolaroids() {
+const grid = document.getElementById('polaroidGrid');
+grid.innerHTML = '';
+memories.forEach((m, idx) => {
+const card = document.createElement('div');
+card.className = 'polaroid';
+card.onclick = () => openLightbox(idx);
+card.innerHTML = &lt;div class="polaroid-img-box"&gt; &lt;img src="${m.img}" alt="Memory {m.fallbackEmoji}</div>
+<span>{m.caption}</div>
+`;
+grid.appendChild(card);
+});
+}
+
+function openLightbox(idx) {
+const m = memories[idx];
+const box = document.getElementById('lightboxContent');
+box.innerHTML = &lt;img src="${m.img}" style="width:100%; max-height:55dvh; object-fit:contain; border-radius:14px;"
+onerror="this.outerHTML='<div style=\'padding:50px; font-size:64px;\'>${m.fallbackEmoji}&lt;/div&gt;'"&gt;;
+document.getElementById('lightboxCaption').textContent = m.caption;
+document.getElementById('lightboxModal').classList.add('open');
+}
+
+function openStudio() {
+const container = document.getElementById('studioSlots');
+container.innerHTML = '';
+memories.forEach((m, idx) => {
+const row = document.createElement('div');
+row.className = 'upload-slot';
+row.innerHTML = &lt;label class="upload-label"&gt; 📷 Pic ${idx + 1}
+<input type="file" accept="image/*" style="display:none;" onchange="handleFileUpload(event, ${idx})"&gt; &lt;/label&gt; &lt;input type="text" value="${m.caption}" oninput="updateCaption(${idx}, this.value)" placeholder="Write caption..."&gt;;
+container.appendChild(row);
+});
+document.getElementById('studioModal').classList.add('open');
+}
+
+function closeStudio() {
+document.getElementById('studioModal').classList.remove('open');
+}
+
+function handleFileUpload(event, idx) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(e) {
+memories[idx].img = e.target.result;
+saveMemories();
+};
+reader.readAsDataURL(file);
+}
+
+function updateCaption(idx, val) {
+memories[idx].caption = val;
+saveMemories();
+}
+
+function claimCoupon(el) {
+el.classList.toggle('claimed');
+const badge = el.querySelector('.coupon-badge');
+if (el.classList.contains('claimed')) {
+badge.textContent = 'Claimed ✓';
+confetti({ particleCount: 25, spread: 45, origin: { y: 0.7 } });
+} else {
+badge.textContent = 'Claim';
+}
+}
+
+const dodgeTexts = [
+'Are you sure? 🥺',
+'Think about the pizza! 🍕',
+'Button broken, try pink one 😜',
+'Nice try Mahi! 💕',
+'System error: Too cute to stay mad ✨'
+ ];
+let dodgeCount = 0;
+
+function dodgeButton() {
+const btn = document.getElementById('runawayBtn');
+const x = (Math.random() - 0.5) * 180;
+const y = (Math.random() - 0.5) * 70;
+btn.style.transform = translate(${x}px, ${y}px);
+btn.textContent = dodgeTexts[dodgeCount % dodgeTexts.length];
+dodgeCount++;
+}
+
+function forgiveSuccess() {
+document.getElementById('finaleEmoji').textContent = '🥳💖👯‍♀️';
+document.getElementById('finaleTitle').textContent = 'Mahi & Me: Besties Reunited ✨';
+document.getElementById('finaleSubtitle').textContent =
+'Screenshot this screen & send it to me on Insta so I know I owe you treats! 🍕☕💕';
+document.getElementById('finaleActions').innerHTML = &lt;button class="btn-primary" onclick="launchCelebration()"&gt; Replay Celebration 🎉 &lt;/button&gt;;
+launchCelebration();
+}
+
+function launchCelebration() {
+const end = Date.now() + 2500;
+const colors = ['#FF7597', '#D4AF37', '#FFD6E0', '#FF4D6D'];
+(function frame() {
+confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+if (Date.now() < end) requestAnimationFrame(frame);
+}());
+}
+
+renderPolaroids();
+</script>
+</body>
+</html>
